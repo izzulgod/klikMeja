@@ -1,0 +1,7 @@
+project_id = "klikmeja"
+
+[functions.restaurant-ai]
+verify_jwt = true
+
+[functions.create-employee]
+verify_jwt = true
