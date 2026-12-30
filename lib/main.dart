@@ -62,15 +62,25 @@ class _MyAppState extends State<MyApp> {
     theme: buildKmTheme(),
     home: AnimatedBuilder(
       animation: _state,
-      builder: (context, _) => ColoredBox(
-        color: KmColors.wash,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 390),
-            child: AppRouter(state: _state),
+      builder: (context, _) {
+        final app = AppRouter(state: _state);
+        return ColoredBox(
+          color: KmColors.wash,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth < 600) {
+                return app;
+              }
+              return Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: app,
+                ),
+              );
+            },
           ),
-        ),
-      ),
+        );
+      },
     ),
   );
 }
