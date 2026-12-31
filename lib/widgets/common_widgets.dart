@@ -216,7 +216,9 @@ class _KmTextInputDialogState extends State<_KmTextInputDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(KmRadii.card),
+    ),
     title: Text(widget.title, style: kmTitleStyle(size: 18)),
     content: Column(
       mainAxisSize: MainAxisSize.min,
@@ -273,7 +275,7 @@ class KmCard extends StatelessWidget {
     this.padding = const EdgeInsets.all(14),
     this.onTap,
     this.color = Colors.white,
-    this.borderRadius = 16,
+    this.borderRadius = KmRadii.card,
     super.key,
   });
 
@@ -327,7 +329,41 @@ class KmPrimaryButton extends StatelessWidget {
       style: FilledButton.styleFrom(
         backgroundColor: KmColors.orange,
         foregroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(KmRadii.control),
+        ),
+      ),
+    ),
+  );
+}
+
+class KmTag extends StatelessWidget {
+  const KmTag({
+    required this.label,
+    this.background = KmColors.soft,
+    this.foreground = KmColors.orangeDark,
+    super.key,
+  });
+
+  final String label;
+  final Color background;
+  final Color foreground;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    decoration: BoxDecoration(
+      color: background,
+      borderRadius: BorderRadius.circular(KmRadii.tag),
+    ),
+    child: Text(
+      label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        color: foreground,
+        fontSize: 11,
+        fontWeight: FontWeight.w600,
       ),
     ),
   );
@@ -349,10 +385,10 @@ class KmPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
     decoration: BoxDecoration(
       color: background,
-      borderRadius: BorderRadius.circular(30),
+      borderRadius: BorderRadius.circular(KmRadii.tag),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -372,7 +408,7 @@ class KmPill extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: foreground,
-              fontSize: 10.5,
+              fontSize: 11,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -383,12 +419,12 @@ class KmPill extends StatelessWidget {
 }
 
 Color statusColor(OrderStatus status) => switch (status) {
-  OrderStatus.awaitingPayment => const Color(0xFF9A5B13),
-  OrderStatus.waitingQueue => const Color(0xFF57534E),
-  OrderStatus.processing => const Color(0xFFC2410C),
-  OrderStatus.ready => const Color(0xFF2D6A4F),
-  OrderStatus.delivered => const Color(0xFF8A8178),
-  OrderStatus.cancelled => const Color(0xFF9B2C2C),
+  OrderStatus.awaitingPayment => KmColors.amber,
+  OrderStatus.waitingQueue => KmColors.ink2,
+  OrderStatus.processing => KmColors.orangeDark,
+  OrderStatus.ready => KmColors.green,
+  OrderStatus.delivered => KmColors.muted,
+  OrderStatus.cancelled => KmColors.red,
 };
 
 IconData statusIcon(OrderStatus status) => switch (status) {
@@ -729,63 +765,154 @@ class BottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final activeOrders = state.activeOrdersCount;
     final items = state.role == UserRole.owner
-        ? <(String, IconData, AppScreen)>[
-            ('Beranda', Icons.home_outlined, AppScreen.home),
-            ('Pesanan', Icons.receipt_long_outlined, AppScreen.orders),
-            ('AI', Icons.auto_awesome_outlined, AppScreen.ai),
-            ('Laporan', Icons.bar_chart_rounded, AppScreen.report),
-            ('Menu', Icons.restaurant_menu, AppScreen.menu),
+        ? <(String, IconData, IconData, AppScreen)>[
+            ('Beranda', Icons.home_outlined, Icons.home_rounded, AppScreen.home),
+            (
+              'Pesanan',
+              Icons.receipt_long_outlined,
+              Icons.receipt_long_rounded,
+              AppScreen.orders,
+            ),
+            (
+              'AI',
+              Icons.auto_awesome_outlined,
+              Icons.auto_awesome_rounded,
+              AppScreen.ai,
+            ),
+            (
+              'Laporan',
+              Icons.bar_chart_outlined,
+              Icons.bar_chart_rounded,
+              AppScreen.report,
+            ),
+            (
+              'Menu',
+              Icons.restaurant_menu_outlined,
+              Icons.restaurant_menu_rounded,
+              AppScreen.menu,
+            ),
           ]
-        : <(String, IconData, AppScreen)>[
-            ('Beranda', Icons.home_outlined, AppScreen.home),
-            ('Pesanan', Icons.receipt_long_outlined, AppScreen.orders),
-            ('Menu', Icons.restaurant_menu, AppScreen.menu),
-            ('Profil', Icons.person_outline, AppScreen.profile),
+        : <(String, IconData, IconData, AppScreen)>[
+            ('Beranda', Icons.home_outlined, Icons.home_rounded, AppScreen.home),
+            (
+              'Pesanan',
+              Icons.receipt_long_outlined,
+              Icons.receipt_long_rounded,
+              AppScreen.orders,
+            ),
+            (
+              'Menu',
+              Icons.restaurant_menu_outlined,
+              Icons.restaurant_menu_rounded,
+              AppScreen.menu,
+            ),
+            (
+              'Profil',
+              Icons.person_outline_rounded,
+              Icons.person_rounded,
+              AppScreen.profile,
+            ),
           ];
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
         border: Border(top: BorderSide(color: KmColors.line)),
       ),
-      padding: const EdgeInsets.fromLTRB(6, 8, 6, 10),
+      padding: const EdgeInsets.fromLTRB(6, 4, 6, 8),
       child: Row(
         children: items.map((item) {
+          final screen = item.$4;
           final selected =
-              active == item.$3 ||
+              active == screen ||
               (active == AppScreen.orderDetail &&
-                  item.$3 == AppScreen.orders) ||
-              (active == AppScreen.menuForm && item.$3 == AppScreen.menu) ||
+                  screen == AppScreen.orders) ||
+              (active == AppScreen.menuForm && screen == AppScreen.menu) ||
               (active == AppScreen.employeeForm &&
-                  item.$3 == AppScreen.profile) ||
+                  screen == AppScreen.profile) ||
               ((active == AppScreen.aiSales ||
                       active == AppScreen.aiReviews ||
                       active == AppScreen.aiSummary) &&
-                  item.$3 == AppScreen.ai);
-          final color = selected ? KmColors.orange : KmColors.muted;
+                  screen == AppScreen.ai);
+          final color = selected ? KmColors.orangeDark : KmColors.muted;
+          final showOrderBadge =
+              screen == AppScreen.orders && activeOrders > 0;
           return Expanded(
-            child: InkWell(
-              onTap: () => state.navigate(item.$3),
-              borderRadius: BorderRadius.circular(12),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(item.$2, color: color, size: 22),
-                    const SizedBox(height: 3),
-                    Text(
-                      item.$1,
-                      maxLines: 1,
-                      style: TextStyle(
-                        color: color,
-                        fontSize: 10.5,
-                        fontWeight: selected
-                            ? FontWeight.w600
-                            : FontWeight.w500,
+            child: Semantics(
+              button: true,
+              selected: selected,
+              label: item.$1,
+              child: InkWell(
+                onTap: () => state.navigate(screen),
+                borderRadius: BorderRadius.circular(KmRadii.control),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        width: selected ? 22 : 0,
+                        height: 3,
+                        margin: const EdgeInsets.only(bottom: 5),
+                        decoration: BoxDecoration(
+                          color: KmColors.orange,
+                          borderRadius: BorderRadius.circular(99),
+                        ),
                       ),
-                    ),
-                  ],
+                      Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Icon(
+                            selected ? item.$3 : item.$2,
+                            color: selected ? KmColors.orange : KmColors.muted,
+                            size: 22,
+                          ),
+                          if (showOrderBadge)
+                            Positioned(
+                              right: -8,
+                              top: -4,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 4.5,
+                                  vertical: 1,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: selected
+                                      ? KmColors.orange
+                                      : KmColors.espresso,
+                                  borderRadius: BorderRadius.circular(99),
+                                ),
+                                child: Text(
+                                  activeOrders > 99 ? '99+' : '$activeOrders',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 9.5,
+                                    fontWeight: FontWeight.w700,
+                                    height: 1.1,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        item.$1,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: color,
+                          fontSize: 11,
+                          fontWeight: selected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -827,27 +954,54 @@ class EmptyState extends StatelessWidget {
     required this.title,
     required this.description,
     this.icon = Icons.inbox_outlined,
+    this.actionLabel,
+    this.onAction,
     super.key,
   });
 
   final String title;
   final String description;
   final IconData icon;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 24),
     child: Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 40, color: KmColors.muted),
+        Icon(icon, size: 38, color: KmColors.muted),
         const SizedBox(height: 12),
-        Text(title, style: kmTitleStyle(size: 17)),
-        const SizedBox(height: 4),
+        Text(title, style: kmTitleStyle(size: 17), textAlign: TextAlign.center),
+        const SizedBox(height: 6),
         Text(
           description,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: KmColors.muted, fontSize: 12),
+          style: const TextStyle(
+            color: KmColors.muted,
+            fontSize: 12.5,
+            height: 1.45,
+          ),
         ),
+        if (actionLabel != null && onAction != null) ...[
+          const SizedBox(height: 16),
+          OutlinedButton(
+            onPressed: onAction,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: KmColors.ink,
+              side: const BorderSide(color: KmColors.line),
+              minimumSize: const Size(0, 44),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(KmRadii.control),
+              ),
+            ),
+            child: Text(
+              actionLabel!,
+              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
       ],
     ),
   );

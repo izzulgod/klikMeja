@@ -25,7 +25,7 @@ class ReportScreen extends StatelessWidget {
       },
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
         PageHeading(
           title: 'Laporan',
@@ -35,8 +35,8 @@ class ReportScreen extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
-            color: const Color(0xFFEDE8E1),
-            borderRadius: BorderRadius.circular(14),
+            color: KmColors.line,
+            borderRadius: BorderRadius.circular(KmRadii.control),
           ),
           child: Row(
             children: const [
@@ -49,13 +49,13 @@ class ReportScreen extends StatelessWidget {
               return Expanded(
                 child: InkWell(
                   onTap: () => state.setReportPeriod(item.$1),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(KmRadii.tag),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 180),
-                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    padding: const EdgeInsets.symmetric(vertical: 9),
                     decoration: BoxDecoration(
                       color: selected ? Colors.white : Colors.transparent,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(KmRadii.tag),
                       boxShadow: selected
                           ? [
                               BoxShadow(
@@ -71,7 +71,7 @@ class ReportScreen extends StatelessWidget {
                       textAlign: TextAlign.center,
                       maxLines: 1,
                       style: TextStyle(
-                        fontSize: 11.5,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
                         color: selected ? KmColors.ink : KmColors.muted,
                       ),
@@ -236,11 +236,15 @@ class ReportScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 5),
                             if (state.hasBackend && state.reportTopItems.isEmpty)
-                              const Text(
-                                'Belum ada item terjual pada periode ini.',
-                                style: TextStyle(
-                                  color: KmColors.muted,
-                                  fontSize: 10,
+                              const Padding(
+                                padding: EdgeInsets.only(top: 6),
+                                child: Text(
+                                  'Belum ada menu terjual pada periode ini. Coba ganti periode atau periksa pesanan yang belum dikonfirmasi.',
+                                  style: TextStyle(
+                                    color: KmColors.muted,
+                                    fontSize: 12,
+                                    height: 1.4,
+                                  ),
                                 ),
                               )
                             else if (state.hasBackend)
@@ -327,28 +331,25 @@ class ReportScreen extends StatelessWidget {
         ],
         const SizedBox(height: 12),
         KmCard(
-          onTap: () => state.askAi(
-            'Analisis penjualan 30 hari terakhir',
-            newSession: true,
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+          onTap: () {
+            final periodPrompt = switch (state.reportPeriod) {
+              'Hari ini' => 'Analisis penjualan hari ini',
+              'Minggu ini' => 'Analisis penjualan minggu ini',
+              'Tahun ini' => 'Analisis penjualan tahun ini',
+              _ => 'Analisis penjualan 30 hari terakhir',
+            };
+            state.askAi(periodPrompt, newSession: true);
+          },
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
           child: Row(
             children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: KmColors.soft,
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: const Center(child: KmClocheLogo(size: 26)),
-              ),
+              const KmClocheLogo(size: 28),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    const Text(
                       'Tanya KlikMeja AI',
                       style: TextStyle(
                         fontSize: 13.5,
@@ -356,15 +357,18 @@ class ReportScreen extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'Analisis performa penjualan 30 hari terakhir',
+                      'Analisis performa penjualan ${state.reportPeriod.toLowerCase()}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: KmColors.muted, fontSize: 11.5),
+                      style: const TextStyle(
+                        color: KmColors.muted,
+                        fontSize: 12,
+                      ),
                     ),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: KmColors.muted),
+              const Icon(Icons.chevron_right_rounded, color: KmColors.orange),
             ],
           ),
         ),
@@ -382,7 +386,7 @@ class _SalesBars extends StatelessWidget {
     const values = [33.0, 49.0, 37.0, 66.0, 52.0, 78.0, 60.0];
     const labels = ['S', 'S', 'R', 'K', 'J', 'S', 'M'];
     return SizedBox(
-      height: 85,
+      height: 104,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: List.generate(
@@ -401,10 +405,10 @@ class _SalesBars extends StatelessWidget {
                     borderRadius: BorderRadius.circular(5),
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 6),
                 Text(
                   labels[index],
-                  style: const TextStyle(color: Colors.white60, fontSize: 8),
+                  style: const TextStyle(color: Colors.white70, fontSize: 11),
                 ),
               ],
             ),
@@ -850,7 +854,7 @@ class _AiScreenState extends State<AiScreen> {
       children: [
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
             children: [
               PageHeading(
                 title: 'KlikMeja AI',
@@ -1475,19 +1479,11 @@ class _AiPromptCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => KmCard(
     onTap: onTap,
-    padding: const EdgeInsets.fromLTRB(12, 11, 10, 11),
+    padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
     child: Row(
       children: [
-        Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: KmColors.soft,
-            borderRadius: BorderRadius.circular(11),
-          ),
-          child: Icon(icon, color: KmColors.orangeDark, size: 18),
-        ),
-        const SizedBox(width: 11),
+        Icon(icon, color: KmColors.orangeDark, size: 20),
+        const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1495,21 +1491,22 @@ class _AiPromptCard extends StatelessWidget {
               Text(
                 title,
                 style: const TextStyle(
-                  fontSize: 12,
+                  fontSize: 12.5,
                   fontWeight: FontWeight.w700,
+                  color: KmColors.ink,
                 ),
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: 2),
               Text(
                 subtitle,
-                style: const TextStyle(color: KmColors.muted, fontSize: 10.5),
+                style: const TextStyle(color: KmColors.muted, fontSize: 11.5),
               ),
             ],
           ),
         ),
         const Icon(
-          Icons.arrow_forward_ios_rounded,
-          size: 14,
+          Icons.chevron_right_rounded,
+          size: 19,
           color: KmColors.muted,
         ),
       ],
@@ -1658,135 +1655,98 @@ class _AiSessionCard extends StatelessWidget {
         ? _aiPlainPreview(last.answer!)
         : 'Sedang menganalisis...';
 
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(15),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(15),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(11, 10, 5, 10),
-          child: Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: failed
-                      ? const Color(0xFFFBEAEA)
-                      : pending
-                      ? KmColors.soft
-                      : const Color(0xFFF4F1EC),
-                  borderRadius: BorderRadius.circular(11),
+    return KmCard(
+      onTap: onTap,
+      padding: const EdgeInsets.fromLTRB(14, 11, 6, 11),
+      child: Row(
+        children: [
+          Icon(
+            failed
+                ? Icons.error_outline_rounded
+                : Icons.chat_bubble_outline_rounded,
+            size: 19,
+            color: failed
+                ? KmColors.red
+                : pending
+                ? KmColors.orange
+                : KmColors.ink2,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  session.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: KmColors.ink,
+                  ),
                 ),
-                child: Icon(
-                  failed
-                      ? Icons.error_outline_rounded
-                      : Icons.chat_bubble_outline_rounded,
-                  size: 18,
-                  color: failed
-                      ? KmColors.red
-                      : pending
-                      ? KmColors.orange
-                      : KmColors.ink2,
+                const SizedBox(height: 2),
+                Text(
+                  preview,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: KmColors.muted,
+                    fontSize: 11.5,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                const SizedBox(height: 4),
+                Row(
                   children: [
                     Text(
-                      session.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      preview,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      _aiTimeLabel(session.updatedAt),
                       style: const TextStyle(
                         color: KmColors.muted,
-                        fontSize: 10.5,
+                        fontSize: 11,
                       ),
                     ),
-                    const SizedBox(height: 5),
-                    Row(
-                      children: [
-                        Text(
-                          _aiTimeLabel(session.updatedAt),
-                          style: const TextStyle(
-                            color: KmColors.muted,
-                            fontSize: 9.5,
-                          ),
-                        ),
-                        const Text(
-                          ' · ',
-                          style: TextStyle(
-                            color: KmColors.muted,
-                            fontSize: 9.5,
-                          ),
-                        ),
-                        Text(
-                          '${session.turns.length} pesan',
-                          style: const TextStyle(
-                            color: KmColors.muted,
-                            fontSize: 9.5,
-                          ),
-                        ),
-                        if (failed || pending) ...[
-                          const SizedBox(width: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: failed
-                                  ? const Color(0xFFFBEAEA)
-                                  : KmColors.soft,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              failed ? 'Perlu diulang' : 'Menjawab',
-                              style: TextStyle(
-                                color: failed
-                                    ? KmColors.red
-                                    : KmColors.orangeDark,
-                                fontSize: 8.5,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
+                    const Text(
+                      ' · ',
+                      style: TextStyle(
+                        color: KmColors.muted,
+                        fontSize: 11,
+                      ),
                     ),
+                    Text(
+                      '${session.turns.length} pesan',
+                      style: const TextStyle(
+                        color: KmColors.muted,
+                        fontSize: 11,
+                      ),
+                    ),
+                    if (failed || pending) ...[
+                      const SizedBox(width: 6),
+                      KmTag(
+                        label: failed ? 'Perlu diulang' : 'Menjawab',
+                        background: failed
+                            ? const Color(0xFFFBEAEA)
+                            : KmColors.soft,
+                        foreground: failed
+                            ? KmColors.red
+                            : KmColors.orangeDark,
+                      ),
+                    ],
                   ],
                 ),
-              ),
-              IconButton(
-                tooltip: 'Hapus percakapan',
-                visualDensity: VisualDensity.compact,
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints.tightFor(
-                  width: 32,
-                  height: 32,
-                ),
-                onPressed: onDelete,
-                icon: const Icon(
-                  Icons.delete_outline_rounded,
-                  size: 17,
-                  color: KmColors.muted,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+          IconButton(
+            tooltip: 'Hapus percakapan',
+            onPressed: onDelete,
+            icon: const Icon(
+              Icons.delete_outline_rounded,
+              size: 19,
+              color: KmColors.muted,
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -40,7 +40,7 @@ class ProfileScreen extends StatelessWidget {
     return AppScaffold(
       state: state,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 22),
         children: [
           PageHeading(
             title: 'Profil',
@@ -99,7 +99,7 @@ class ProfileScreen extends StatelessWidget {
               const SizedBox(height: 11),
               Text(displayName, style: kmTitleStyle(size: 22)),
               const SizedBox(height: 6),
-              KmPill(
+              KmTag(
                 label: roleLabel,
                 background: KmColors.soft,
                 foreground: KmColors.orangeDark,
@@ -167,14 +167,14 @@ class ProfileScreen extends StatelessWidget {
                     subtitle: 'Akun, jabatan, dan shift tim',
                     onTap: () => state.navigate(AppScreen.employees),
                   ),
-                  const Divider(height: 1, indent: 56, color: KmColors.line),
+                  const Divider(height: 1, indent: 48, color: KmColors.line),
                   _ProfileActionRow(
                     icon: Icons.table_restaurant_outlined,
                     title: 'Meja & QR',
                     subtitle: 'Kelola meja dan kode QR',
                     onTap: () => state.navigate(AppScreen.tables),
                   ),
-                  const Divider(height: 1, indent: 56, color: KmColors.line),
+                  const Divider(height: 1, indent: 48, color: KmColors.line),
                   _ProfileActionRow(
                     icon: Icons.storefront_outlined,
                     title: 'Profil Restoran',
@@ -188,9 +188,13 @@ class ProfileScreen extends StatelessWidget {
             KmCard(
               padding: EdgeInsets.zero,
               child: _ProfileActionRow(
-                icon: Icons.restaurant_menu,
-                title: 'Kelola Menu',
-                subtitle: 'Atur ketersediaan dan tambah menu',
+                icon: Icons.restaurant_menu_rounded,
+                title: state.canManageRestaurant
+                    ? 'Kelola Menu'
+                    : 'Daftar Menu',
+                subtitle: state.canManageRestaurant
+                    ? 'Atur ketersediaan dan tambah menu'
+                    : 'Lihat daftar menu dan status stok',
                 onTap: () => state.navigate(AppScreen.menu),
               ),
             ),
@@ -240,7 +244,7 @@ class ProfileScreen extends StatelessWidget {
               side: const BorderSide(color: Color(0xFFF0D5D2)),
               minimumSize: const Size.fromHeight(48),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(15),
+                borderRadius: BorderRadius.circular(KmRadii.control),
               ),
             ),
           ),
@@ -551,21 +555,13 @@ class _ProfileActionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => InkWell(
     onTap: onTap,
-    borderRadius: BorderRadius.circular(14),
+    borderRadius: BorderRadius.circular(KmRadii.card),
     child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       child: Row(
         children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: KmColors.soft,
-              borderRadius: BorderRadius.circular(11),
-            ),
-            child: Icon(icon, color: KmColors.orangeDark, size: 19),
-          ),
-          const SizedBox(width: 12),
+          Icon(icon, color: KmColors.ink2, size: 21),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -573,14 +569,15 @@ class _ProfileActionRow extends StatelessWidget {
                 Text(
                   title,
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: 13.5,
                     fontWeight: FontWeight.w700,
+                    color: KmColors.ink,
                   ),
                 ),
                 const SizedBox(height: 1),
                 Text(
                   subtitle,
-                  style: const TextStyle(color: KmColors.muted, fontSize: 11),
+                  style: const TextStyle(color: KmColors.muted, fontSize: 12),
                 ),
               ],
             ),

@@ -19,15 +19,16 @@ class TablesScreen extends StatelessWidget {
     child: Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
           child: PageHeading(
             title: 'Meja & QR',
             subtitle: '${state.restaurantTables.length} meja',
             onBack: () => state.navigate(AppScreen.profile),
             trailing: state.canManageRestaurant
                 ? IconButton.filled(
+                    tooltip: 'Tambah meja',
                     onPressed: () => _editTable(context),
-                    icon: const Icon(Icons.add),
+                    icon: const Icon(Icons.add_rounded),
                     style: IconButton.styleFrom(
                       backgroundColor: KmColors.orange,
                       foregroundColor: Colors.white,
@@ -38,38 +39,31 @@ class TablesScreen extends StatelessWidget {
         ),
         Expanded(
           child: state.restaurantTables.isEmpty
-              ? const EmptyState(
+              ? EmptyState(
                   title: 'Belum ada meja',
                   description:
                       'Tambahkan meja untuk membuat QR stabil bagi tiap meja.',
                   icon: Icons.table_restaurant_outlined,
+                  actionLabel: state.canManageRestaurant ? 'Tambah meja' : null,
+                  onAction: state.canManageRestaurant
+                      ? () => _editTable(context)
+                      : null,
                 )
               : ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
                   itemCount: state.restaurantTables.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 9),
                   itemBuilder: (context, index) {
                     final table = state.restaurantTables[index];
                     return KmCard(
                       onTap: () => _showQr(context, table),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
+                      padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
                       child: Row(
                         children: [
-                          Container(
-                            width: 42,
-                            height: 42,
-                            decoration: BoxDecoration(
-                              color: KmColors.soft,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: const Icon(
-                              Icons.table_restaurant_outlined,
-                              color: KmColors.orangeDark,
-                              size: 21,
-                            ),
+                          const Icon(
+                            Icons.table_restaurant_outlined,
+                            color: KmColors.ink2,
+                            size: 21,
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -88,7 +82,7 @@ class TablesScreen extends StatelessWidget {
                                   'Ketuk untuk tampilkan QR',
                                   style: TextStyle(
                                     color: KmColors.muted,
-                                    fontSize: 11,
+                                    fontSize: 11.5,
                                   ),
                                 ),
                               ],
@@ -99,11 +93,17 @@ class TablesScreen extends StatelessWidget {
                             onPressed: () => _showQr(context, table),
                             icon: const Icon(
                               Icons.qr_code_2_rounded,
-                              color: KmColors.ink2,
+                              color: KmColors.orangeDark,
                             ),
                           ),
                           if (state.canManageRestaurant)
                             PopupMenuButton<String>(
+                              tooltip: 'Opsi meja',
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  KmRadii.control,
+                                ),
+                              ),
                               onSelected: (value) async {
                                 if (value == 'edit') {
                                   await _editTable(context, table: table);

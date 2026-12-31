@@ -37,7 +37,7 @@ class EmployeesScreen extends StatelessWidget {
       state: state,
       showNav: false,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
           PageHeading(
             title: 'Kelola Karyawan',
@@ -52,15 +52,29 @@ class EmployeesScreen extends StatelessWidget {
               ),
               style: FilledButton.styleFrom(
                 backgroundColor: KmColors.orange,
+                minimumSize: const Size(0, 40),
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
+                  horizontal: 13,
                   vertical: 8,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(KmRadii.control),
                 ),
               ),
             ),
           ),
           const SizedBox(height: 14),
-          KmCard(
+          if (sorted.isEmpty)
+            EmptyState(
+              title: 'Belum ada karyawan',
+              description:
+                  'Tambahkan akun kasir, pelayan, atau dapur agar tim bisa mengelola pesanan.',
+              icon: Icons.people_outline_rounded,
+              actionLabel: 'Tambah karyawan',
+              onAction: () => state.startEmployeeEdit(null),
+            )
+          else
+            KmCard(
             padding: EdgeInsets.zero,
             child: Column(
               children: List.generate(sorted.length, (index) {
@@ -229,41 +243,28 @@ class _EmployeeRow extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: employee.invitationPending
-                              ? const Color(0xFFFBF1E2)
-                              : !employee.active
-                              ? const Color(0xFFF3EFEA)
-                              : employee.role == 'owner'
-                              ? KmColors.ink.withValues(alpha: 0.08)
-                              : KmColors.soft,
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                        child: Text(
-                          employee.invitationPending
-                              ? 'Undangan'
-                              : !employee.active
-                              ? 'Nonaktif'
-                              : employee.job.isNotEmpty
-                              ? employee.job
-                              : employee.role,
-                          style: TextStyle(
-                            color: employee.invitationPending
-                                ? KmColors.amber
-                                : !employee.active
-                                ? KmColors.muted
-                                : employee.role == 'owner'
-                                ? KmColors.ink
-                                : KmColors.orangeDark,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
+                      KmTag(
+                        label: employee.invitationPending
+                            ? 'Undangan'
+                            : !employee.active
+                            ? 'Nonaktif'
+                            : employee.job.isNotEmpty
+                            ? employee.job
+                            : employee.role,
+                        background: employee.invitationPending
+                            ? const Color(0xFFFBF1E2)
+                            : !employee.active
+                            ? const Color(0xFFF3EFEA)
+                            : employee.role == 'owner'
+                            ? KmColors.ink.withValues(alpha: 0.08)
+                            : KmColors.soft,
+                        foreground: employee.invitationPending
+                            ? KmColors.amber
+                            : !employee.active
+                            ? KmColors.muted
+                            : employee.role == 'owner'
+                            ? KmColors.ink
+                            : KmColors.orangeDark,
                       ),
                     ],
                   ),
@@ -301,15 +302,16 @@ class _EmployeeRow extends StatelessWidget {
                       ),
                     ),
                   SizedBox(
-                    width: 30,
-                    height: 32,
+                    width: 40,
+                    height: 44,
                     child: PopupMenuButton<String>(
+                      tooltip: 'Opsi karyawan',
                       onSelected: (value) {
                         if (value == 'remove') onRemove();
                       },
                       padding: EdgeInsets.zero,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(KmRadii.control),
                       ),
                       icon: const Icon(
                         Icons.more_vert_rounded,
@@ -407,7 +409,7 @@ class _EmployeeFormScreenState extends State<EmployeeFormScreen> {
           child: Form(
             key: _formKey,
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
               children: [
                 PageHeading(
                   title: _editing == null ? 'Tambah Karyawan' : 'Edit Karyawan',
@@ -423,7 +425,7 @@ class _EmployeeFormScreenState extends State<EmployeeFormScreen> {
                   textCapitalization: TextCapitalization.words,
                   decoration: const InputDecoration(
                     prefixIcon: Icon(Icons.person_outline, size: 18),
-                    hintText: 'Contoh: Dimas Aryo',
+                    hintText: 'Nama lengkap karyawan',
                   ),
                   validator: (value) => (value?.trim().isEmpty ?? true)
                       ? 'Nama lengkap wajib diisi'
@@ -437,7 +439,7 @@ class _EmployeeFormScreenState extends State<EmployeeFormScreen> {
                   keyboardType: TextInputType.emailAddress,
                   decoration: const InputDecoration(
                     prefixIcon: Icon(Icons.mail_outline, size: 18),
-                    hintText: 'nama@klikmeja.id',
+                    hintText: 'email@restoran.com',
                   ),
                   validator: (value) {
                     final email = value?.trim() ?? '';
@@ -562,7 +564,7 @@ class _EmployeeFormScreenState extends State<EmployeeFormScreen> {
           ),
         ),
         Container(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
           decoration: const BoxDecoration(
             color: Colors.white,
             border: Border(top: BorderSide(color: KmColors.line)),

@@ -36,7 +36,7 @@ class OrdersScreen extends StatelessWidget {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -57,22 +57,25 @@ class OrdersScreen extends StatelessWidget {
                       }
                     },
                     icon: const Icon(Icons.refresh_rounded),
-                    style: IconButton.styleFrom(backgroundColor: Colors.white),
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      side: const BorderSide(color: KmColors.line),
+                    ),
                   ),
                 ),
                 if (state.dataError != null) ...[
                   const SizedBox(height: 8),
                   Text(
                     'Gagal menyegarkan data: ${state.dataError}',
-                    style: const TextStyle(color: KmColors.red, fontSize: 11.5),
+                    style: const TextStyle(color: KmColors.red, fontSize: 12),
                   ),
                 ],
                 const SizedBox(height: 14),
                 Container(
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEDE8E1),
-                    borderRadius: BorderRadius.circular(14),
+                    color: KmColors.line,
+                    borderRadius: BorderRadius.circular(KmRadii.control),
                   ),
                   child: Row(
                     children: [
@@ -92,9 +95,9 @@ class OrdersScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(height: 11),
+                const SizedBox(height: 10),
                 SizedBox(
-                  height: 36,
+                  height: 38,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: filters.length,
@@ -108,20 +111,20 @@ class OrdersScreen extends StatelessWidget {
                         onSelected: (_) => state.setOrderFilter(filter),
                         labelStyle: TextStyle(
                           color: selected ? Colors.white : KmColors.ink2,
-                          fontSize: 11.5,
+                          fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
-                        selectedColor: KmColors.ink,
+                        selectedColor: KmColors.espresso,
                         backgroundColor: Colors.white,
                         side: BorderSide(
-                          color: selected ? KmColors.ink : KmColors.line,
+                          color: selected ? KmColors.espresso : KmColors.line,
                         ),
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        labelPadding: const EdgeInsets.symmetric(horizontal: 6),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        labelPadding: const EdgeInsets.symmetric(horizontal: 4),
                         visualDensity: VisualDensity.compact,
                         showCheckmark: false,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(KmRadii.chip),
                         ),
                       );
                     },
@@ -133,15 +136,25 @@ class OrdersScreen extends StatelessWidget {
           Expanded(
             child: state.filteredOrders.isEmpty
                 ? EmptyState(
-                    title: isCompletedTab
+                    title: state.orderFilter != 'Semua'
+                        ? 'Tidak ada pesanan "${state.orderFilter}"'
+                        : isCompletedTab
                         ? 'Belum ada pesanan selesai'
                         : 'Tidak ada pesanan aktif',
-                    description: isCompletedTab
+                    description: state.orderFilter != 'Semua'
+                        ? 'Coba pilih filter lain atau lihat semua pesanan.'
+                        : isCompletedTab
                         ? 'Pesanan yang sudah diantar atau dibatalkan akan tampil di sini.'
                         : 'Semua pesanan saat ini sudah beres. Pesanan baru akan muncul otomatis.',
                     icon: isCompletedTab
                         ? Icons.task_alt_rounded
                         : Icons.receipt_long_outlined,
+                    actionLabel: state.orderFilter != 'Semua'
+                        ? 'Tampilkan semua'
+                        : null,
+                    onAction: state.orderFilter != 'Semua'
+                        ? () => state.setOrderFilter('Semua')
+                        : null,
                   )
                 : RefreshIndicator(
                     color: KmColors.orange,
@@ -156,7 +169,7 @@ class OrdersScreen extends StatelessWidget {
                     },
                     child: ListView.separated(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(20, 2, 20, 20),
+                      padding: const EdgeInsets.fromLTRB(16, 2, 16, 20),
                       itemCount: state.filteredOrders.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 10),
                       itemBuilder: (context, index) {
@@ -276,7 +289,7 @@ class OrderDetailScreen extends StatelessWidget {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 20, 8),
+            padding: const EdgeInsets.fromLTRB(8, 10, 16, 8),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -336,7 +349,7 @@ class OrderDetailScreen extends StatelessWidget {
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 6, 20, 20),
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
               children: [
                 KmCard(
                   padding: EdgeInsets.zero,
@@ -578,7 +591,7 @@ class OrderDetailScreen extends StatelessWidget {
           ),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
             decoration: const BoxDecoration(
               color: Colors.white,
               border: Border(top: BorderSide(color: KmColors.line)),

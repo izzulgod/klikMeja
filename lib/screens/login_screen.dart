@@ -141,7 +141,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -257,7 +257,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             foregroundColor: KmColors.ink,
                             side: const BorderSide(color: KmColors.line),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(15),
+                              borderRadius: BorderRadius.circular(
+                                KmRadii.control,
+                              ),
                             ),
                           ),
                           child: const Text(
@@ -343,7 +345,8 @@ class _LoginScreenState extends State<LoginScreen> {
     padding: const EdgeInsets.all(4),
     decoration: BoxDecoration(
       color: KmColors.wash,
-      borderRadius: BorderRadius.circular(30),
+      borderRadius: BorderRadius.circular(KmRadii.control),
+      border: Border.all(color: KmColors.line),
     ),
     child: Row(
       children: [
@@ -363,18 +366,19 @@ class _LoginScreenState extends State<LoginScreen> {
         },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
+          constraints: const BoxConstraints(minHeight: 40),
           padding: const EdgeInsets.symmetric(vertical: 9),
           decoration: BoxDecoration(
-            color: selected ? KmColors.orange : Colors.transparent,
-            borderRadius: BorderRadius.circular(26),
+            color: selected ? KmColors.espresso : Colors.transparent,
+            borderRadius: BorderRadius.circular(KmRadii.tag),
           ),
           alignment: Alignment.center,
           child: Text(
             label,
             style: TextStyle(
               color: selected ? Colors.white : KmColors.ink2,
-              fontSize: 11,
-              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+              fontSize: 12,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
             ),
           ),
         ),

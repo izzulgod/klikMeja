@@ -2,18 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class KmColors {
-  static const orange = Color(0xFFF06A0C);
-  static const orangeDark = Color(0xFFC4510A);
-  static const soft = Color(0xFFFEEEE2);
-  static const wash = Color(0xFFF8F5F1);
+  static const orange = Color(0xFFE55D08);
+  static const orangeDark = Color(0xFFB54505);
+  static const soft = Color(0xFFFDEDE2);
+  static const wash = Color(0xFFF7F4EF);
+  static const espresso = Color(0xFF1F1B18);
+  static const peach = Color(0xFFFFB184);
   static const ink = Color(0xFF1C1917);
-  static const ink2 = Color(0xFF57534E);
-  static const muted = Color(0xFF8A8178);
-  static const line = Color(0xFFEDE8E1);
-  static const green = Color(0xFF15803D);
-  static const blue = Color(0xFF3F5F7F);
-  static const amber = Color(0xFFB45309);
-  static const red = Color(0xFFB91C1C);
+  static const ink2 = Color(0xFF4B453F);
+  static const muted = Color(0xFF685F57);
+  static const line = Color(0xFFE8E2D9);
+  static const green = Color(0xFF1E6B43);
+  static const blue = Color(0xFF2B5B84);
+  static const amber = Color(0xFF9A5209);
+  static const red = Color(0xFFB42318);
+}
+
+class KmRadii {
+  static const double card = 16;
+  static const double control = 12;
+  static const double chip = 10;
+  static const double tag = 8;
 }
 
 ThemeData buildKmTheme() {

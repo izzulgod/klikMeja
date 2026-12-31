@@ -35,7 +35,7 @@ class _MenuScreenState extends State<MenuScreen> {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
             child: Column(
               children: [
                 PageHeading(
@@ -43,6 +43,7 @@ class _MenuScreenState extends State<MenuScreen> {
                   subtitle: '${widget.state.menuItems.length} menu tersedia',
                   trailing: widget.state.canManageRestaurant
                       ? IconButton.filled(
+                          tooltip: 'Tambah menu',
                           onPressed: () => widget.state.startMenuEdit(null),
                           icon: const Icon(Icons.add_rounded),
                           style: IconButton.styleFrom(
@@ -72,12 +73,12 @@ class _MenuScreenState extends State<MenuScreen> {
                     isDense: true,
                   ),
                 ),
-                const SizedBox(height: 11),
+                const SizedBox(height: 10),
                 Row(
                   children: [
                     Expanded(
                       child: SizedBox(
-                        height: 35,
+                        height: 38,
                         child: ListView(
                           scrollDirection: Axis.horizontal,
                           children: ['Semua', ...widget.state.menuCategories]
@@ -102,23 +103,25 @@ class _MenuScreenState extends State<MenuScreen> {
                                       selected: selected,
                                       onSelected: (_) =>
                                           widget.state.setMenuFilter(category),
-                                      selectedColor: KmColors.ink,
+                                      selectedColor: KmColors.espresso,
                                       backgroundColor: Colors.white,
                                       labelStyle: TextStyle(
                                         color: selected
                                             ? Colors.white
                                             : KmColors.ink2,
-                                        fontSize: 11.5,
+                                        fontSize: 12,
                                         fontWeight: FontWeight.w600,
                                       ),
                                       showCheckmark: false,
                                       side: BorderSide(
                                         color: selected
-                                            ? KmColors.ink
+                                            ? KmColors.espresso
                                             : KmColors.line,
                                       ),
                                       shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(20),
+                                        borderRadius: BorderRadius.circular(
+                                          KmRadii.chip,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -133,10 +136,12 @@ class _MenuScreenState extends State<MenuScreen> {
                       IconButton(
                         tooltip: 'Tambah kategori',
                         onPressed: _addCategory,
-                        visualDensity: VisualDensity.compact,
                         style: IconButton.styleFrom(
                           backgroundColor: Colors.white,
                           side: const BorderSide(color: KmColors.line),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(KmRadii.chip),
+                          ),
                         ),
                         icon: const Icon(
                           Icons.create_new_folder_outlined,
@@ -151,10 +156,25 @@ class _MenuScreenState extends State<MenuScreen> {
           ),
           Expanded(
             child: items.isEmpty
-                ? const EmptyState(
+                ? EmptyState(
                     title: 'Menu tidak ditemukan',
-                    description: 'Coba kata kunci atau kategori lain.',
+                    description: _query.isNotEmpty
+                        ? 'Tidak ada menu yang cocok dengan "$_query".'
+                        : 'Belum ada menu di kategori ini.',
                     icon: Icons.search_off_rounded,
+                    actionLabel: _query.isNotEmpty
+                        ? 'Hapus pencarian'
+                        : widget.state.menuFilter != 'Semua'
+                        ? 'Lihat semua menu'
+                        : null,
+                    onAction: _query.isNotEmpty
+                        ? () {
+                            _search.clear();
+                            setState(() => _query = '');
+                          }
+                        : widget.state.menuFilter != 'Semua'
+                        ? () => widget.state.setMenuFilter('Semua')
+                        : null,
                   )
                 : RefreshIndicator(
                     color: KmColors.orange,
@@ -165,7 +185,7 @@ class _MenuScreenState extends State<MenuScreen> {
                     },
                     child: ListView.separated(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
                       itemCount: items.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 10),
                       itemBuilder: (context, index) => _MenuCard(
@@ -302,25 +322,12 @@ class _MenuCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 7,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: item.available
-                          ? const Color(0xFFEAF5EE)
-                          : const Color(0xFFF3EFEA),
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                    child: Text(
-                      item.available ? 'Tersedia' : 'Habis',
-                      style: TextStyle(
-                        color: item.available ? KmColors.green : KmColors.muted,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                  KmTag(
+                    label: item.available ? 'Tersedia' : 'Habis',
+                    background: item.available
+                        ? const Color(0xFFEAF5EE)
+                        : const Color(0xFFF3EFEA),
+                    foreground: item.available ? KmColors.green : KmColors.muted,
                   ),
                 ],
               ),
@@ -347,15 +354,16 @@ class _MenuCard extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               SizedBox(
-                width: 30,
-                height: 30,
+                width: 40,
+                height: 40,
                 child: PopupMenuButton<String>(
+                  tooltip: 'Opsi menu',
                   onSelected: (value) {
                     if (value == 'archive') onArchive();
                   },
                   padding: EdgeInsets.zero,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(KmRadii.control),
                   ),
                   itemBuilder: (_) => const [
                     PopupMenuItem(
@@ -452,7 +460,7 @@ class _MenuFormScreenState extends State<MenuFormScreen> {
           child: Form(
             key: _formKey,
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 22),
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 22),
               children: [
                 PageHeading(
                   title: _editing == null ? 'Tambah Menu' : 'Edit Menu',
@@ -604,7 +612,7 @@ class _MenuFormScreenState extends State<MenuFormScreen> {
           ),
         ),
         Container(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
           decoration: const BoxDecoration(
             color: Colors.white,
             border: Border(top: BorderSide(color: KmColors.line)),

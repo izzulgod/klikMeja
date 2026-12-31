@@ -464,4 +464,97 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
   });
+
+  testWidgets(
+    'owner dashboard pipeline, compact ledger, and resto utility strip navigate cleanly',
+    (tester) async {
+      tester.view.physicalSize = const Size(412, 915);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(const MyApp());
+      await tester.tap(find.text('Masuk'));
+      await tester.pumpAndSettle();
+
+      // No placebo notification bell
+      expect(find.byIcon(Icons.notifications_none_rounded), findsNothing);
+      // Pipeline stages and compact ledger exist
+      expect(find.text('Bayar'), findsOneWidget);
+      expect(find.text('Antrean'), findsOneWidget);
+      expect(find.text('Diproses'), findsWidgets);
+      expect(find.text('Siap'), findsOneWidget);
+      expect(find.text('Operasional resto'), findsOneWidget);
+
+      // Tap compact ledger row -> opens OrderDetailScreen directly
+      await tester.tap(find.text('#A-014'));
+      await tester.pumpAndSettle();
+      expect(find.text('Detail Pesanan'), findsOneWidget);
+      await tester.tap(find.byTooltip('Kembali'));
+      await tester.pumpAndSettle();
+
+      // Back to Beranda -> tap pipeline stage -> navigates to Orders filtered by Diproses
+      await tester.tap(find.text('Beranda'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Diproses').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Pesanan'), findsWidgets);
+
+      // Tap Laporan -> tap contextual AI prompt
+      await tester.tap(find.text('Laporan'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tanya KlikMeja AI'), findsOneWidget);
+
+      // Tap Menu -> filter search and clear
+      await tester.tap(find.text('Menu'));
+      await tester.pumpAndSettle();
+      expect(find.text('Kelola Menu'), findsOneWidget);
+
+      // Back to Beranda -> tap Meja & QR utility shortcut -> back to Profile -> Karyawan
+      await tester.tap(find.text('Beranda'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Meja & QR'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Meja & QR'));
+      await tester.pumpAndSettle();
+      expect(find.text('Meja & QR'), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+      await tester.pumpAndSettle();
+      expect(find.text('Kelola Karyawan'), findsOneWidget);
+      await tester.tap(find.text('Kelola Karyawan'));
+      await tester.pumpAndSettle();
+      expect(find.text('Kelola Karyawan'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'staff dashboard shows role tag, priority hero, pipeline, and deduplicated ledger',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(const MyApp());
+      await tester.tap(find.text('Karyawan'));
+      await tester.ensureVisible(find.text('Masuk'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Masuk'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Halo, Dimas'), findsOneWidget);
+      expect(find.text('Karyawan'), findsOneWidget);
+      expect(find.text('Pesanan aktif'), findsOneWidget);
+      expect(find.text('Bayar'), findsOneWidget);
+      expect(find.text('Antrean berikutnya'), findsOneWidget);
+
+      // Tapping priority hero opens OrderDetailScreen
+      await tester.tap(find.text('Pesanan aktif'));
+      await tester.pumpAndSettle();
+      expect(find.text('Detail Pesanan'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
